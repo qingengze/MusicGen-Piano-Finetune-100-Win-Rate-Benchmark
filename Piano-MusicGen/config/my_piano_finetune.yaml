@@ -1,0 +1,54 @@
+# @package __global__
+
+defaults:
+  - /solver/musicgen/default
+  - /model: lm/musicgen_lm
+  - override /dset: audio/default
+  - override /model/lm/model_scale: small
+  - _self_
+
+# --- 全局必填参数（必须顶格写，绝不能缩进！） ---
+channels: 1
+sample_rate: 32000
+autocast: true
+autocast_dtype: float16
+compression_model_checkpoint: //pretrained/facebook/encodec_32khz
+
+# --- 数据集路径（严格按照官方结构） ---
+datasource:
+  max_sample_rate: 32000
+  max_channels: 1
+  train: /mnt/data/piano_processed/dumb_train.jsonl
+  valid: /mnt/data/piano_processed/dumb_valid.jsonl
+  evaluate: /mnt/data/piano_processed/dumb_valid.jsonl
+  generate: /mnt/data/piano_processed/dumb_valid.jsonl
+
+classifier_free_guidance:
+  training_dropout: 1.0
+  evaluation_dropout: 1.0
+
+optim:
+  epochs: 150
+  lr: 5e-5
+  optimizer: adamw
+  weight_decay: 0.01
+
+dataset:
+  batch_size: 5
+  num_workers: 4
+  segment_duration: 30
+  train:
+    num_samples: 2000
+  valid:
+    num_samples: 100
+  evaluate:
+    num_samples: 100
+  generate: 
+    num_samples: 100
+
+generate:
+  lm:
+    use_sampling: true
+    top_k: 250
+    top_p: 0.0
+    cfg_coef: 1.0
